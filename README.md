@@ -1,8 +1,31 @@
 # agent-guardrail
 
+[![CI](https://github.com/manyu-lnmiit/agent-tool-guardrail/actions/workflows/ci.yml/badge.svg)](https://github.com/manyu-lnmiit/agent-tool-guardrail/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](pyproject.toml)
+
 Policy enforcement, cost budgeting, tracing and deterministic replay for LLM
 agent tool calls -- a thin, dependency-light middleware layer you drop
 between an agent's planning loop and the tools it's allowed to invoke.
+
+```bash
+pip install -e .
+```
+
+```python
+from agent_guardrail import Policy, TraceRecorder, CostBudget, guard
+
+policy = Policy.from_yaml("policies/example_policy.yaml")
+tracer = TraceRecorder("traces/session.jsonl", session_id="demo")
+budget = CostBudget(max_total_cost=1.00)
+
+@guard(policy=policy, tracer=tracer, budget=budget)
+def send_email(to: str, body: str) -> str:
+    ...  # your real tool implementation
+```
+
+A call outside policy raises before your tool body executes -- see
+[Usage](#usage) below for the CLI and sidecar options.
 
 ## Problem statement
 
