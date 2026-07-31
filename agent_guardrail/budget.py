@@ -65,7 +65,9 @@ class RateLimiter:
         self._calls: dict[str, deque[float]] = defaultdict(deque)
         self._lock = threading.Lock()
 
-    def check_and_record(self, tool_name: str, max_calls_per_minute: int, now: float) -> None:
+    def check_and_record(
+        self, tool_name: str, max_calls_per_minute: int | None, now: float
+    ) -> None:
         if max_calls_per_minute is None:
             return
         with self._lock:

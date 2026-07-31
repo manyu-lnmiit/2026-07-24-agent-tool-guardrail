@@ -32,7 +32,6 @@ jobs:
 
       - name: Type-check with mypy
         run: mypy agent_guardrail --ignore-missing-imports
-        continue-on-error: true
 
       - name: Run tests with coverage
         run: pytest --cov=agent_guardrail --cov-report=term-missing
@@ -43,4 +42,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build Docker image
-        run: docker build -t agent-guardrail:ci .
+        # Docker Hub anonymous pulls are occasionally rate-limited on shared
+        # GitHub-hosted runners; retry a couple of times with backoff before
+        # failing the job outright.
+        run: |
+          for attempt in 1 2 3; do
+            if docker build -t agent-guardrail:ci .; then
+              exit 0
+            fi
+            echo "docker build attempt $attempt failed, retrying in 15s..."
+            sleep 15
+          done
+          echo "docker build failed after 3 attempts"
+          exit 1
